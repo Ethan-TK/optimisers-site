@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Optimisers – Marketing That Works Harder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --main: #402534;
+    --accent: #d4f55c;
+    --card: #d4f55c;
+    --heading: #ffffff;
+    --body: #d9c1cf;
+    --muted: #cdb2c1;
+    --glow: #8fbac0;
+    --vig: #402534;
+    --vig-a: 88%;
+    --photo-ink: #2b2e3d;
+    --btn-ink: #402534;
+    --card-num: #402534;
+    --card-label: #402534;
+    --card-body: #5c4a3a;
+    --ghost-a: 50%;
+    --r: 2px;
+    --pr: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { background: var(--main); }
+  body {
+    min-height: 100vh; overflow-x: hidden;
+    font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--heading);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .3s ease;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* The design is laid out on the screenshot's 1425px canvas and scaled to the window. */
+  .viewport { width: 100%; overflow: hidden; }
+  .booting .viewport { visibility: hidden; }
+  .stage { width: 1425px; transform-origin: 0 0; }
+
+  .wrap { padding: 0 72px; }
+
+  /* ---------- header ---------- */
+  header { position: relative; height: 101px; }
+  header::after { content: ''; position: absolute; left: -100vw; right: -100vw; bottom: 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 13%, transparent); }
+  header .wrap { height: 100px; display: flex; align-items: center; justify-content: space-between; }
+
+  .logo { display: block; line-height: 1; }
+  .logo .the {
+    display: block; font-size: 10px; font-weight: 600; letter-spacing: .32em;
+    margin: 0 0 6px 0; line-height: 1; padding-left: 1px;
+  }
+  .logo .name {
+    display: flex; align-items: center; font-size: 20px; font-weight: 800; letter-spacing: .24em; line-height: 1;
+  }
+  .logo .bars {
+    display: inline-flex; flex-direction: column; justify-content: space-between;
+    width: 13px; height: 12px; margin: 0 .2em 0 0;
+  }
+  .logo .bars i { display: block; height: 2.4px; background: var(--accent); transition: background-color .3s; }
+
+  nav { display: flex; align-items: center; gap: 28px; }
+  nav a.link { font-size: 15px; font-weight: 500; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r); font-family: inherit; font-weight: 600; cursor: pointer;
+    transition: background-color .3s, color .3s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-solid { background: var(--accent); color: var(--btn-ink); border: 1px solid transparent; }
+  nav .btn { height: 44px; padding: 0 22px; font-size: 15px; }
+  .btn-ghost { background: transparent; color: var(--heading); border: 1px solid color-mix(in srgb, var(--heading) var(--ghost-a), transparent); }
+  .btn-ghost:hover { border-color: var(--heading); }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 80px; }
+  .hero .wrap {
+    display: grid; grid-template-columns: 640px 560px;
+    column-gap: 69px; align-items: center;
+  }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 13px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--accent); transition: color .3s;
+  }
+  .eyebrow .lines { width: 32px; display: flex; flex-direction: column; gap: 4px; }
+  .eyebrow .lines i { display: block; height: 2px; background: var(--accent); transition: background-color .3s; }
+
+  h1 {
+    margin-top: 28px; font-size: 70.7px; line-height: 1.08; font-weight: 800;
+    max-width: 7.9em; color: var(--heading);
+  }
+  .lede {
+    margin-top: 26px; font-size: 19.2px; line-height: 32px; font-weight: 300;
+    color: var(--body); max-width: 640px;
+  }
+  .cta { margin-top: 38px; display: flex; gap: 14px; }
+  .cta .btn { height: 54px; padding: 0 28.5px; font-size: 16px; }
+
+  .trusted {
+    margin-top: 28px; padding-top: 28px; border-top: 1px solid color-mix(in srgb, var(--heading) 13%, transparent);
+    display: flex; align-items: center; gap: 28px; white-space: nowrap;
+  }
+  .trusted .lbl { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .trusted .vf { font-size: 17px; font-weight: 700; color: var(--heading); }
+  .trusted .ph { font-size: 15px; font-weight: 600; color: var(--muted); }
+
+  /* photo placeholder */
+  .photo {
+    position: relative; height: 700px; border-radius: var(--pr); overflow: hidden;
+    background:
+      radial-gradient(ellipse 591px 689px at 167px 244px,
+        transparent 28%, color-mix(in srgb, var(--vig) var(--vig-a), transparent) 100%),
+      var(--glow);
+    transition: background-color .3s;
+  }
+  .photo .cap { position: absolute; left: 24px; top: 24px; width: 300px; color: var(--photo-ink); }
+  .photo .cap b { display: block; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+  .photo .cap span { display: block; font-size: 13px; line-height: 19.5px; font-weight: 500; }
+
+  .photo .deco { position: absolute; right: 0; top: 266px; display: flex; flex-direction: column; align-items: flex-end; gap: 11.5px; }
+  .photo .deco i { display: block; height: 3px; width: 120px; background: var(--accent); transition: background-color .3s; }
+  .photo .deco i:nth-child(2) { width: 84px; }
+
+  .result {
+    position: absolute; left: 24px; bottom: 24px; width: 324px; padding: 21px 22px 21px;
+    background: var(--card); border-radius: var(--r); transition: background-color .3s;
+  }
+  .result .k { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--card-label); }
+  .result .n { margin-top: 6px; font-size: 30px; line-height: 1.05; font-weight: 800; color: var(--card-num); }
+  .result .d { margin-top: 6px; font-size: 14px; line-height: 21px; font-weight: 400; color: var(--card-body); }
+
+  /* ---------- colour selector ---------- */
+  .picker {
+    position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 356px;
+    background: rgba(18, 18, 22, .95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #fff; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45); padding: 14px 14px 12px;
+    font: 500 13px "Montserrat", system-ui, sans-serif; opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; max-height: calc(100vh - 40px); overflow: auto;
+  }
+  .picker.open { opacity: 1; transform: none; pointer-events: auto; }
+  .picker .tabs { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin-bottom: 12px; }
+  .picker .tabs button {
+    position: relative; height: 30px; border-radius: 7px; cursor: pointer; padding: 0;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); color: #fff;
+    font: 700 11px ui-monospace, Consolas, monospace; display: grid; place-items: center;
+  }
+  .picker .tabs button i { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 3px; border-radius: 2px; }
+  .picker .tabs button:hover { background: rgba(255, 255, 255, .14); }
+  .picker .tabs button.on { background: #fff; color: #111; border-color: #fff; }
+  .picker .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .picker .ttl { font-weight: 700; font-size: 14px; flex: 1; }
+  .picker .x { background: none; border: 0; color: rgba(255, 255, 255, .6); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+  .picker .x:hover { color: #fff; }
+  .picker .sub { font-size: 11.5px; color: rgba(255, 255, 255, .5); margin-bottom: 4px; }
+  .picker .sec { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .5); margin: 12px 0 7px; font-weight: 600; }
+  .picker .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picker .sw button {
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer; padding: 0;
+    border: 2px solid rgba(255, 255, 255, .22); transition: transform .12s, border-color .12s;
+    font: 700 11px "Montserrat", sans-serif; color: #fff;
+  }
+  .picker .sw button:hover { transform: scale(1.12); }
+  .picker .sw button.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .25); }
+  .picker .sw button.auto { background: repeating-linear-gradient(45deg, #333 0 4px, #555 4px 8px); }
+  .picker .themes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .picker .themes button {
+    display: flex; align-items: center; gap: 6px; padding: 6px 7px; cursor: pointer; min-width: 0;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 7px;
+    color: #fff; font: 600 11.5px "Montserrat", system-ui, sans-serif;
+  }
+  .picker .themes button:hover { background: rgba(255, 255, 255, .14); }
+  .picker .themes .dots { display: flex; flex: none; }
+  .picker .themes .dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #121216; margin-left: -4px; }
+  .picker .themes .dots i:first-child { margin-left: 0; }
+  .picker .custom { display: flex; align-items: center; gap: 8px; }
+  .picker input[type=color] {
+    width: 36px; height: 30px; padding: 0; border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px;
+    background: none; cursor: pointer;
+  }
+  .picker input[type=text] {
+    flex: 1; min-width: 0; height: 30px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(255, 255, 255, .08); color: #fff; padding: 0 10px; font: 500 13px ui-monospace, Consolas, monospace;
+    text-transform: uppercase;
+  }
+  .picker input[type=text]:focus { outline: 2px solid rgba(255, 255, 255, .5); outline-offset: 1px; }
+  .picker .auto-btn {
+    height: 30px; padding: 0 10px; border-radius: 6px; cursor: pointer; font: 600 12px "Montserrat", sans-serif;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25); color: #fff;
+  }
+  .picker .auto-btn:hover { background: rgba(255, 255, 255, .18); }
+  .picker .sl { display: grid; grid-template-columns: 112px 1fr 38px; align-items: center; gap: 10px; margin: 9px 0; }
+  .picker .sl label { font-size: 12px; color: rgba(255, 255, 255, .8); }
+  .picker .sl output { font: 500 12px ui-monospace, Consolas, monospace; text-align: right; color: rgba(255, 255, 255, .7); }
+  .picker input[type=range] { width: 100%; accent-color: #fff; }
+  .picker .ft { margin-top: 12px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .1); display: flex; justify-content: space-between; gap: 10px; color: rgba(255, 255, 255, .5); font-size: 11px; }
+  .picker .ft button { background: none; border: 0; color: rgba(255, 255, 255, .75); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+  .picker .presets { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .picker .presets button {
+    height: 28px; border-radius: 6px; cursor: pointer; padding: 0; color: #fff; position: relative;
+    border: 1px dashed rgba(255, 255, 255, .25); background: transparent; font: 700 11px ui-monospace, Consolas, monospace;
+  }
+  .picker .presets button.full { border: 1px solid rgba(255, 255, 255, .35); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  .picker .presets button:hover { border-color: #fff; }
+  .picker kbd { font: 600 10.5px ui-monospace, Consolas, monospace; background: rgba(255, 255, 255, .14); border-radius: 4px; padding: 1px 5px; }
+
+  .hint {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40;
+    background: rgba(18, 18, 22, .88); color: rgba(255, 255, 255, .85); border-radius: 999px;
+    padding: 7px 14px; font-size: 12px; font-weight: 500; letter-spacing: .01em;
+    transition: opacity .6s ease; pointer-events: none; white-space: nowrap;
+  }
+  .hint kbd { font: 600 11px ui-monospace, Consolas, monospace; background: rgba(255, 255, 255, .16); border-radius: 4px; padding: 1px 6px; margin: 0 2px; }
+  .hint.gone { opacity: 0; }
+
+  .toast {
+    position: fixed; left: 50%; top: 18px; z-index: 60; transform: translate(-50%, -14px);
+    background: rgba(18, 18, 22, .95); color: #fff; border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px; padding: 9px 18px; font: 600 13px "Montserrat", system-ui, sans-serif;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4); opacity: 0; pointer-events: none; white-space: nowrap;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- mobile / small screens: reflow, no customisation UI ---------- */
+  @media (max-width: 899px) {
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    .picker, .hint, .toast { display: none !important; }
+    .stage { width: auto; transform: none !important; }
+    .wrap { padding: 0 20px; }
+
+    header { height: 73px; }
+    header .wrap { height: 72px; }
+    nav a.link { display: none; }
+    nav .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+
+    .hero { padding: 40px 0 56px; }
+    .hero .wrap { grid-template-columns: 1fr; row-gap: 44px; max-width: 720px; margin: 0 auto; }
+
+    .eyebrow { font-size: 12px; gap: 12px; }
+    .eyebrow .lines { width: 28px; }
+    h1 { margin-top: 22px; font-size: clamp(34px, 11vw, 60px); line-height: 1.08; max-width: none; }
+    .lede { margin-top: 20px; font-size: 17px; line-height: 28px; font-weight: 400; max-width: none; }
+
+    .cta { margin-top: 28px; flex-direction: column; gap: 12px; }
+    .cta .btn { width: 100%; height: 54px; padding: 0 20px; font-size: 16px; }
+
+    .trusted { margin-top: 36px; padding-top: 24px; flex-wrap: wrap; gap: 14px 22px; white-space: normal; }
+    .trusted .lbl { flex-basis: 100%; font-size: 12px; }
+    .trusted .vf { font-size: 17px; }
+    .trusted .ph { font-size: 14px; }
+
+    .photo {
+      height: auto; aspect-ratio: 4 / 5;
+      background:
+        radial-gradient(ellipse 105.5% 98.4% at 29.8% 34.9%,
+          transparent 28%, color-mix(in srgb, var(--vig) var(--vig-a), transparent) 100%),
+        var(--glow);
+    }
+    .photo .cap { left: 20px; top: 20px; width: calc(100% - 40px); }
+    .photo .cap span { font-size: 13px; }
+    .photo .deco { top: 36%; gap: 10px; }
+    .photo .deco i { width: 84px; }
+    .photo .deco i:nth-child(2) { width: 58px; }
+    .result { left: 20px; bottom: 20px; width: calc(100% - 40px); max-width: 340px; padding: 18px 20px; }
+    .result .n { font-size: 28px; }
+  }
+  @media (min-width: 600px) and (max-width: 899px) {
+    .wrap { padding: 0 40px; }
+    .hero { padding: 56px 0 72px; }
+    h1 { font-size: 60px; }
+    .lede { font-size: 19px; line-height: 31px; }
+    .cta { flex-direction: row; }
+    .cta .btn { width: auto; padding: 0 28px; }
+    .photo { aspect-ratio: auto; height: 540px; }
+    .photo .deco i { width: 120px; }
+    .photo .deco i:nth-child(2) { width: 84px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="viewport" id="viewport">
+<div class="stage" id="stage">
+<header>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="The Optimisers">
+      <span class="the">THE</span>
+      <span class="name">OPTIMIS<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>RS</span>
+    </a>
+    <nav>
+      <a class="link" href="#">Services</a>
+      <a class="link" href="#">Results</a>
+      <a class="link" href="#">About us</a>
+      <a class="link" href="#">Insights</a>
+      <a class="btn btn-solid" href="#">Book a chat</a>
+    </nav>
+  </div>
+</header>
+
+<main class="hero">
+  <div class="wrap">
+    <div class="copy">
+      <div class="eyebrow">
+        <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
+        AI and digital marketing
+      </div>
+      <h1>Marketing That Works Harder, So You Don't Have To</h1>
+      <p class="lede">AI isn't about hype. It's about making your marketing smarter and more effective. We'll show you how it can work for your business, with no jargon and no overblown promises.</p>
+      <div class="cta">
+        <a class="btn btn-solid" href="#">Book a free chat</a>
+        <a class="btn btn-ghost" href="#">See our results</a>
+      </div>
+      <div class="trusted">
+        <span class="lbl">Trusted by</span>
+        <span class="vf">Vodafone</span>
+        <span class="ph">[CLIENT LOGO]</span>
+        <span class="ph">[CLIENT LOGO]</span>
+      </div>
+    </div>
+
+    <div class="photo">
+      <div class="cap">
+        <b>Photo</b>
+        <span>Warm, people-led shot: your team with a client. Vignette into <span id="vig" style="display:inline">plum</span>, as in the image style guide.</span>
+      </div>
+      <div class="deco" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="result">
+        <div class="k">Client result</div>
+        <div class="n">[+00%]</div>
+        <div class="d">[Result for a named client, in their words]</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</div>
+
+<div class="hint" id="hint">Press <kbd>1</kbd> background <kbd>2</kbd> accent <kbd>3</kbd> card &hellip; <kbd>0</kbd> / <kbd>S</kbd> for more</div>
+<div class="toast" id="toast" role="status"></div>
+
+<aside class="picker" id="picker" role="dialog" aria-label="Colour selector">
+  <div class="tabs" id="tabs"></div>
+  <div class="hd"><span class="ttl" id="pt"></span><button class="x" id="px" aria-label="Close">&times;</button></div>
+  <div class="sub" id="psub"></div>
+  <div id="colourUI">
+    <div class="sec">Swatches</div>
+    <div class="sw" id="sw"></div>
+    <div class="sec">Custom</div>
+    <div class="custom"><input type="color" id="pc" aria-label="Pick colour"><input type="text" id="ph" maxlength="7" spellcheck="false" aria-label="Hex colour"><button class="auto-btn" id="auto" title="Derive this colour automatically">Auto</button></div>
+  </div>
+  <div id="styleUI" hidden>
+    <div class="sl"><label for="s-vig">Vignette strength</label><input type="range" id="s-vig" min="0" max="100"><output></output></div>
+    <div class="sl"><label for="s-r">Button / card radius</label><input type="range" id="s-r" min="0" max="28"><output></output></div>
+    <div class="sl"><label for="s-pr">Photo radius</label><input type="range" id="s-pr" min="0" max="40"><output></output></div>
+    <div class="sl"><label for="s-ghost">Outline button border</label><input type="range" id="s-ghost" min="0" max="100"><output></output></div>
+  </div>
+  <div class="sec">Presets <span style="text-transform:none;letter-spacing:0;font-weight:500">&middot; numpad N loads, Alt+numpad N saves</span></div>
+  <div class="presets" id="presets"></div>
+  <div class="sec">Themes</div>
+  <div class="themes" id="themes"></div>
+  <div class="ft"><span><kbd>`</kbd> set default for everyone &middot; <kbd>D</kbd> load default &middot; <kbd>Esc</kbd> close</span><span><button id="copy">Copy CSS</button> &middot; <button id="reset">Reset</button></span></div>
+</aside>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  /* ---------- colour helpers ---------- */
+  const hex2rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const rgb2hex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mix = (a, b, t) => { const A = hex2rgb(a), B = hex2rgb(b); return rgb2hex(A.map((v, i) => v * (1 - t) + B[i] * t)); };
+  const lum = h => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const pick = (bg, prefs) => prefs.find(c => contrast(c, bg) >= 4.5) || (contrast('#ffffff', bg) > contrast('#0b0b0d', bg) ? '#ffffff' : '#0b0b0d');
+  const normHex = v => { v = String(v).trim().replace(/^#?/, '#'); return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? rgb2hex(hex2rgb(v)) : null; };
+
+  /* ---------- roles ---------- */
+  const NEUTRAL_TEXT = [['White', '#ffffff'], ['Cream', '#f6efe2'], ['Lavender', '#d8c8ff'], ['Mint', '#c9f5e5'], ['Sky', '#cfe9ff'], ['Silver', '#b8bcc4'], ['Slate', '#6b7280'], ['Black', '#0b0b0d']];
+  const BRIGHTS = [['Lime', '#d4f55c'], ['Aqua', '#5fd3d3'], ['Coral', '#ff7a59'], ['Amber', '#ffc24b'], ['Lilac', '#b9a4ff'], ['Pink', '#ff8fc4'], ['Sky', '#6cc4ff'], ['White', '#ffffff']];
+  const DEEPS = [['Plum', '#402534', '#8fbac0'], ['Teal', '#0f2a31', '#457f8b'], ['Navy', '#101c3a'], ['Forest', '#12301f'], ['Burgundy', '#4a1522'], ['Indigo', '#2a2150'], ['Charcoal', '#1c1c1f'], ['Black', '#0b0b0d']];
+  const TINTS = [['Sky', '#8fbac0'], ['Teal', '#457f8b'], ['Rose', '#d9a0b4'], ['Sand', '#d8c49a'], ['Sage', '#9dbf9f'], ['Lilac', '#a99bd4'], ['Slate', '#6d7a8c'], ['Warm', '#e0b48a']];
+
+  const ROLES = {
+    main:     { key: '1', label: 'Background',        sub: 'Page background and header',                sw: DEEPS,        auto: null },
+    accent:   { key: '2', label: 'Accent',            sub: 'Buttons, eyebrow, logo bars, photo lines',  sw: BRIGHTS,      auto: null },
+    card:     { key: '3', label: 'Result card',       sub: 'Background of the client-result card',      sw: BRIGHTS,      auto: R => R.accent },
+    heading:  { key: '4', label: 'Heading text',      sub: 'Headline, nav, logo, outline button',       sw: NEUTRAL_TEXT, auto: () => '#ffffff' },
+    body:     { key: '5', label: 'Body text',         sub: 'Intro paragraph',                           sw: NEUTRAL_TEXT, auto: R => mix(R.main, '#ffffff', .75) },
+    muted:    { key: '6', label: 'Muted text',        sub: '"Trusted by" label and client logos',       sw: NEUTRAL_TEXT, auto: R => mix(R.main, '#ffffff', .65) },
+    glow:     { key: '7', label: 'Photo tint',        sub: 'Centre colour of the photo placeholder',    sw: TINTS,        auto: R => mix(R.main, '#a9d3d9', .62) },
+    vig:      { key: '8', label: 'Photo vignette',    sub: 'Colour the photo fades into at the edges',  sw: DEEPS,        auto: R => R.main },
+    photoInk: { key: '9', label: 'Photo caption text', sub: 'Text on top of the photo',                 sw: NEUTRAL_TEXT, auto: R => pick(R.glow, [mix(R.main, '#18304a', .55), '#ffffff']) },
+    btnInk:   { key: '0', label: 'Button text',       sub: 'Text on accent-coloured buttons',           sw: NEUTRAL_TEXT, auto: R => pick(R.accent, [R.main, mix(R.main, '#000000', .35), '#ffffff']) }
+  };
+  const ORDER = Object.keys(ROLES);
+  const KEYMAP = Object.fromEntries(ORDER.map(r => [ROLES[r].key, r]));
+  KEYMAP.s = 'style';
+
+  const THEMES = {
+    Plum:   { main: '#402534', accent: '#d4f55c', glow: '#8fbac0' },
+    Teal:   { main: '#0f2a31', accent: '#5fd3d3', card: '#ffffff', glow: '#457f8b' },
+    Coral:  { main: '#101c3a', accent: '#ff7a59' },
+    Forest: { main: '#12301f', accent: '#ffc24b' },
+    Berry:  { main: '#4a1522', accent: '#ff8fc4' },
+    Mono:   { main: '#0b0b0d', accent: '#ffffff', card: '#d4f55c' }
+  };
+  const STYLE_DEFAULT = { vigA: 88, r: 2, pr: 6, ghost: 50 };
+  const BLANK = Object.fromEntries(ORDER.map(r => [r, null]));
+  const freshState = t => ({ ...BLANK, ...STYLE_DEFAULT, ...(t || serverDefault || THEMES.Plum) });
+  const PRESETS_KEY = 'optimisers-presets-v1';
+  const BOOT = /*__BOOT__*/ null;   // the server fills this with the shared default
+  let serverDefault = BOOT && BOOT.state, serverV = BOOT ? BOOT.v : null;
+
+  let state = freshState();
+
+  function resolve() {
+    const R = { main: state.main, accent: state.accent };
+    ORDER.slice(2).forEach(r => { R[r] = state[r] || ROLES[r].auto(R); });
+    return R;
+  }
+
+  const root = document.documentElement.style;
+  function apply() {
+    const R = resolve();
+    const cardIsAccent = R.card.toLowerCase() === R.accent.toLowerCase();
+    const ink = pick(R.card, [R.main, mix(R.main, '#000000', .35), '#ffffff']);
+    const set = (k, v) => root.setProperty(k, v);
+    set('--main', R.main); set('--accent', R.accent); set('--card', R.card);
+    set('--heading', R.heading); set('--body', R.body); set('--muted', R.muted);
+    set('--glow', R.glow); set('--vig', R.vig); set('--photo-ink', R.photoInk); set('--btn-ink', R.btnInk);
+    set('--card-num', ink);
+    set('--card-label', cardIsAccent ? ink : mix(R.card, ink, .7));
+    set('--card-body', mix(R.card, ink, .72));
+    set('--vig-a', state.vigA + '%'); set('--r', state.r + 'px'); set('--pr', state.pr + 'px'); set('--ghost-a', state.ghost + '%');
+    const m = DEEPS.find(x => x[1].toLowerCase() === R.vig.toLowerCase());
+    $('vig').textContent = m ? m[0].toLowerCase() : 'your brand colour';
+    return R;
+  }
+
+  /* ---------- picker UI ---------- */
+  const picker = $('picker'), sw = $('sw'), pc = $('pc'), ph = $('ph');
+  let openRole = null;
+
+  const tabsEl = $('tabs');
+  [...ORDER, 'style'].forEach(r => {
+    const b = document.createElement('button');
+    b.dataset.role = r;
+    b.title = r === 'style' ? 'Style sliders (S)' : ROLES[r].label + ' (' + ROLES[r].key + ')';
+    b.innerHTML = (r === 'style' ? 'S' : ROLES[r].key) + (r === 'style' ? '' : '<i></i>');
+    b.onclick = () => { openRole = null; open(r); };
+    tabsEl.appendChild(b);
+  });
+
+  function paintTabs(R) {
+    [...tabsEl.children].forEach(b => {
+      const r = b.dataset.role;
+      b.classList.toggle('on', r === openRole);
+      const i = b.querySelector('i'); if (i) i.style.background = R[r];
+    });
+  }
+
+  function render() {
+    const R = resolve();
+    paintTabs(R); paintPresets();
+    if (!openRole) return;
+    const isStyle = openRole === 'style';
+    $('colourUI').hidden = isStyle; $('styleUI').hidden = !isStyle;
+    if (isStyle) {
+      $('pt').textContent = 'Style'; $('psub').textContent = 'Shape and strength of the photo, buttons and cards';
+      [['s-vig', 'vigA'], ['s-r', 'r'], ['s-pr', 'pr'], ['s-ghost', 'ghost']].forEach(([id, k]) => {
+        const el = $(id); el.value = state[k]; el.nextElementSibling.textContent = state[k] + (k === 'r' || k === 'pr' ? 'px' : '%');
+      });
+      return;
+    }
+    const role = openRole, def = ROLES[role];
+    $('pt').textContent = def.label; $('psub').textContent = def.sub;
+    sw.innerHTML = '';
+    if (def.auto) {
+      const a = document.createElement('button');
+      a.className = 'auto' + (state[role] === null ? ' on' : ''); a.title = 'Auto'; a.textContent = 'A';
+      a.onclick = () => { state[role] = null; apply(); render(); };
+      sw.appendChild(a);
+    }
+    def.sw.forEach(([name, val, glow]) => {
+      const b = document.createElement('button');
+      b.title = name; b.setAttribute('aria-label', name); b.style.background = val;
+      if ((state[role] || '').toLowerCase() === val.toLowerCase()) b.classList.add('on');
+      b.onclick = () => {
+        state[role] = val;
+        if (role === 'main') state.glow = glow || null;
+        apply(); render();
+      };
+      sw.appendChild(b);
+    });
+    $('auto').style.display = def.auto ? '' : 'none';
+    pc.value = R[role]; if (document.activeElement !== ph) ph.value = R[role].toUpperCase();
+  }
+
+  function setCustom(v) {
+    const h = normHex(v); if (!h || !openRole || openRole === 'style') return;
+    state[openRole] = h; if (openRole === 'main') state.glow = null;
+    apply(); pc.value = h;
+    [...sw.children].forEach(b => b.classList.remove('on'));
+    paintTabs(resolve());
+  }
+  pc.addEventListener('input', () => { ph.value = pc.value.toUpperCase(); setCustom(pc.value); });
+  ph.addEventListener('input', () => { const h = normHex(ph.value); if (h) setCustom(h); });
+  ph.addEventListener('blur', () => { if (openRole && openRole !== 'style') ph.value = resolve()[openRole].toUpperCase(); });
+  ph.addEventListener('keydown', e => { if (e.key === 'Enter') ph.blur(); });
+  $('auto').onclick = () => { if (openRole && ROLES[openRole].auto) { state[openRole] = null; apply(); render(); } };
+
+  [['s-vig', 'vigA'], ['s-r', 'r'], ['s-pr', 'pr'], ['s-ghost', 'ghost']].forEach(([id, k]) => {
+    $(id).addEventListener('input', e => { state[k] = +e.target.value; apply(); render(); });
+  });
+
+  const themesEl = $('themes');
+  Object.entries(THEMES).forEach(([name, t]) => {
+    const b = document.createElement('button');
+    const card = t.card || t.accent;
+    b.innerHTML = '<span class="dots"><i style="background:' + t.main + '"></i><i style="background:' + t.accent + '"></i><i style="background:' + card + '"></i></span>' + name;
+    b.onclick = () => { const keep = { vigA: state.vigA, r: state.r, pr: state.pr, ghost: state.ghost }; state = { ...freshState(t), ...keep }; apply(); render(); };
+    themesEl.appendChild(b);
+  });
+  $('reset').onclick = () => { state = freshState(); apply(); render(); };
+  $('copy').onclick = () => {
+    const R = resolve();
+    const css = ':root {\n' + ORDER.map(r => '  --' + r.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + ': ' + R[r] + ';').join('\n') + '\n}';
+    const done = () => { $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy CSS', 1400); };
+    try { navigator.clipboard.writeText(css).then(done, () => prompt('Copy CSS', css)); } catch (e) { prompt('Copy CSS', css); }
+  };
+
+  function open(role) {
+    if (openRole === role) return close();
+    openRole = role; picker.classList.add('open'); render();
+    $('hint').classList.add('gone');
+  }
+  function close() {
+    openRole = null; picker.classList.remove('open'); paintTabs(resolve());
+    if (document.activeElement && picker.contains(document.activeElement)) document.activeElement.blur();
+  }
+  $('px').onclick = close;
+
+  /* ---------- toast ---------- */
+  let toastT;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  /* ---------- presets (per browser) ---------- */
+  const readPresets = () => { try { return JSON.parse(localStorage.getItem(PRESETS_KEY)) || {}; } catch (e) { return {}; } };
+  function savePreset(n) {
+    const p = readPresets(); p[n] = JSON.parse(JSON.stringify(state));
+    try { localStorage.setItem(PRESETS_KEY, JSON.stringify(p)); } catch (e) { return toast('Could not save: browser storage is blocked'); }
+    paintPresets(); toast('Saved to preset ' + n);
+  }
+  function loadPreset(n) {
+    const p = readPresets()[n];
+    if (!p) return toast('Preset ' + n + ' is empty – Alt+Numpad ' + n + ' saves the current colours');
+    state = freshState(p); apply(); render(); toast('Loaded preset ' + n);
+  }
+  const presetsEl = $('presets');
+  '1234567890'.split('').forEach(n => {
+    const b = document.createElement('button'); b.dataset.n = n; b.textContent = n;
+    b.onclick = e => (e.altKey || e.shiftKey) ? savePreset(n) : loadPreset(n);
+    presetsEl.appendChild(b);
+  });
+  function paintPresets() {
+    const p = readPresets();
+    [...presetsEl.children].forEach(b => {
+      const s = p[b.dataset.n]; b.classList.toggle('full', !!s);
+      b.style.background = s ? 'linear-gradient(135deg,' + s.main + ' 50%,' + s.accent + ' 50%)' : '';
+      b.title = s ? 'Click to load · Shift-click to overwrite' : 'Empty · Shift-click to save current colours here';
+    });
+  }
+
+  /* ---------- shared default (served from the laptop) ---------- */
+  const api = (path, opt) => fetch(path, opt).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const ADMIN_KEY = 'optimisers-admin';
+  try {
+    const q = new URLSearchParams(location.search).get('admin');
+    if (q) { localStorage.setItem(ADMIN_KEY, q); history.replaceState(null, '', location.pathname); }
+  } catch (e) {}
+  const adminToken = () => { try { return localStorage.getItem(ADMIN_KEY) || ''; } catch (e) { return ''; } };
+  // Hosted on GitHub Pages there is no server: the default is a static default.json that the owner's laptop publishes.
+  const STATIC = !BOOT && location.protocol.startsWith('http');
+  const NTFY = 'https://ntfy.sh/optimisers-8313a9dab52d9564';
+  const CDN = 'https://cdn.jsdelivr.net/gh/Ethan-TK/optimisers-site@';
+  const FIELDS = [...ORDER, 'vigA', 'r', 'pr', 'ghost'];
+  const sig = o => JSON.stringify(FIELDS.map(k => o[k] ?? null));
+  let quiet = false;
+
+  // A newer default replaces what the visitor sees only if they are still on the previous default; otherwise they press D.
+  function adopt(d) {
+    if (!d || !d.state || typeof d.v !== 'number') return;
+    if (serverV !== null && d.v <= serverV) return;
+    const first = serverV === null;
+    const atOld = sig(state) === sig(freshState());
+    serverV = d.v; serverDefault = d.state;
+    if (first || atOld) {
+      state = freshState(); apply(); render();
+      if (!first && !quiet) toast('Default colours updated');
+    } else if (!quiet) toast('A new default is available \u2013 press D to switch');
+  }
+
+  async function saveDefault() {
+    if (STATIC) return toast('The default is set from the owner\u2019s laptop');
+    try {
+      const d = await api('/api/default', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken() }, body: JSON.stringify(state) });
+      serverV = d.v; serverDefault = d.state;
+      toast('Saved as the default for everyone');
+    } catch (e) { toast(String(e.message) === '403' ? 'Only the site owner can set the default' : 'Could not reach the server \u2013 default not saved'); }
+  }
+
+  const pullDefault = () => api(STATIC ? 'default.json?t=' + Date.now() : '/api/default').then(adopt).catch(() => {});
+
+  // The laptop announces each pushed commit on ntfy.sh; fetching that exact commit from jsDelivr is instant and can't be stale.
+  async function fromSha(sha) {
+    if (!/^[0-9a-f]{40}$/.test(sha)) return;
+    for (let i = 0; i < 4; i++) {
+      try { return adopt(await api(CDN + sha + '/default.json')); } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+  }
+  async function pullAnnounced() {
+    try {
+      const text = await fetch(NTFY + '/json?poll=1&since=12h').then(r => r.text());
+      const last = text.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').pop();
+      if (last) await fromSha(String(last.message).trim());
+    } catch (e) {}
+  }
+  function listen() {
+    try {
+      const es = new EventSource(NTFY + '/sse');
+      es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === 'message') fromSha(String(m.message).trim()); } catch (x) {} };
+    } catch (e) {}
+  }
+
+  async function loadDefault() {
+    quiet = true;
+    await Promise.all(STATIC ? [pullDefault(), pullAnnounced()] : [pullDefault()]);
+    quiet = false;
+    state = freshState(); apply(); render(); toast('Loaded the default colours');
+  }
+
+  if (STATIC) {
+    const root = document.documentElement;
+    root.classList.add('booting'); quiet = true;
+    const reveal = () => { root.classList.remove('booting'); quiet = false; };
+    Promise.all([pullDefault(), pullAnnounced()]).then(reveal); setTimeout(reveal, 1500);
+    listen();
+    setInterval(() => { if (!document.hidden) pullDefault(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { pullDefault(); pullAnnounced(); } });
+  } else if (location.protocol.startsWith('http')) setInterval(pullDefault, 3000);
+
+  /* ---------- keyboard ---------- */
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || matchMedia('(max-width: 899px)').matches) return;
+    if (e.target.matches && e.target.matches('input[type=text], textarea, [contenteditable]')) { if (e.code === 'Escape') close(); return; }
+    if (e.code === 'Escape') return close();
+    if (e.code === 'Backquote') { e.preventDefault(); if (!e.repeat) saveDefault(); return; }
+    if (e.code === 'KeyD' && !e.altKey) { e.preventDefault(); if (!e.repeat) loadDefault(); return; }
+    const np = /^Numpad(\d)$/.exec(e.code);
+    if (np) { e.preventDefault(); if (!e.repeat) (e.altKey ? savePreset : loadPreset)(np[1]); return; }
+    if (e.altKey) return;
+    const dg = /^Digit(\d)$/.exec(e.code);
+    const role = dg ? KEYMAP[dg[1]] : (e.code === 'KeyS' ? 'style' : null);
+    if (role) { e.preventDefault(); open(role); }
+  });
+
+  /* ---------- scale the 1425px canvas to the window ---------- */
+  const stage = $('stage'), viewport = $('viewport'), fluid = matchMedia('(max-width: 899px)');
+  function fit() {
+    if (fluid.matches) { stage.style.transform = ''; viewport.style.height = ''; return; }
+    const vw = document.documentElement.clientWidth, sw = vw / 1425;
+    const s = Math.max(Math.min(sw, innerHeight / 953), sw * .5);
+    stage.style.transform = 'translateX(' + (vw - 1425 * s) / 2 + 'px) scale(' + s + ')';
+    viewport.style.height = Math.ceil(stage.offsetHeight * s) + 'px';
+  }
+  addEventListener('resize', fit);
+  fit(); requestAnimationFrame(fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  setTimeout(() => $('hint').classList.add('gone'), 6000);
+  apply(); render();
+})();
+</script>
+</body>
+</html>

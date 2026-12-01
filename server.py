@@ -132,11 +132,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if path in ("/", "/index.html"):
-            with open(INDEX, encoding="utf-8") as f:
+        pages = {"/": INDEX, "/index.html": INDEX, "/design.html": os.path.join(ROOT, "design.html")}
+        if path in pages:
+            with open(pages[path], encoding="utf-8") as f:
                 html = f.read()
             boot = json.dumps(load()).replace("</", "<\\/")
             self._send(200, html.replace(TOKEN, boot).encode("utf-8"), "text/html; charset=utf-8")
+        elif re.fullmatch(r"/css/[0-9]{2}\.css", path):
+            with open(os.path.join(ROOT, path.lstrip("/")), "rb") as f:
+                self._send(200, f.read(), "text/css; charset=utf-8")
         elif path == "/api/default":
             self._json(200, load())
         else:
