@@ -369,7 +369,7 @@
   <div class="presets" id="presets"></div>
   <div class="sec">Themes</div>
   <div class="themes" id="themes"></div>
-  <div class="ft"><span><kbd>`</kbd> set as default for everyone &middot; <kbd>Esc</kbd> close</span><span><button id="copy">Copy CSS</button> &middot; <button id="reset">Reset</button></span></div>
+  <div class="ft"><span><kbd>`</kbd> set default for everyone &middot; <kbd>D</kbd> load default &middot; <kbd>Esc</kbd> close</span><span><button id="copy">Copy CSS</button> &middot; <button id="reset">Reset</button></span></div>
 </aside>
 
 <script>
@@ -420,7 +420,7 @@
   const freshState = t => ({ ...BLANK, ...STYLE_DEFAULT, ...(t || serverDefault || THEMES.Plum) });
   const PRESETS_KEY = 'optimisers-presets-v1';
   const BOOT = /*__BOOT__*/ null;   // the server fills this with the shared default
-  let serverDefault = BOOT && BOOT.state, serverV = BOOT ? BOOT.v : null, dirty = false;
+  let serverDefault = BOOT && BOOT.state, serverV = BOOT ? BOOT.v : null;
 
   let state = freshState();
 
@@ -445,7 +445,6 @@
     set('--vig-a', state.vigA + '%'); set('--r', state.r + 'px'); set('--pr', state.pr + 'px'); set('--ghost-a', state.ghost + '%');
     const m = DEEPS.find(x => x[1].toLowerCase() === R.vig.toLowerCase());
     $('vig').textContent = m ? m[0].toLowerCase() : 'your brand colour';
-    dirty = true;
     return R;
   }
 
@@ -596,34 +595,72 @@
   const adminToken = () => { try { return localStorage.getItem(ADMIN_KEY) || ''; } catch (e) { return ''; } };
   // Hosted on GitHub Pages there is no server: the default is a static default.json that the owner's laptop publishes.
   const STATIC = !BOOT && location.protocol.startsWith('http');
-  const CDN_DEFAULT = 'https://cdn.jsdelivr.net/gh/Ethan-TK/optimisers-site@main/default.json';
+  const NTFY = 'https://ntfy.sh/optimisers-8313a9dab52d9564';
+  const CDN = 'https://cdn.jsdelivr.net/gh/Ethan-TK/optimisers-site@';
+  const FIELDS = [...ORDER, 'vigA', 'r', 'pr', 'ghost'];
+  const sig = o => JSON.stringify(FIELDS.map(k => o[k] ?? null));
+  let quiet = false;
+
+  // A newer default replaces what the visitor sees only if they are still on the previous default; otherwise they press D.
+  function adopt(d) {
+    if (!d || !d.state || typeof d.v !== 'number') return;
+    if (serverV !== null && d.v <= serverV) return;
+    const first = serverV === null;
+    const atOld = sig(state) === sig(freshState());
+    serverV = d.v; serverDefault = d.state;
+    if (first || atOld) {
+      state = freshState(); apply(); render();
+      if (!first && !quiet) toast('Default colours updated');
+    } else if (!quiet) toast('A new default is available \u2013 press D to switch');
+  }
+
   async function saveDefault() {
-    if (STATIC) return toast('The default is set from the owner’s laptop');
+    if (STATIC) return toast('The default is set from the owner\u2019s laptop');
     try {
       const d = await api('/api/default', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': adminToken() }, body: JSON.stringify(state) });
-      serverV = d.v; serverDefault = d.state; dirty = false;
-      toast('Saved as the default for everyone');
-    } catch (e) { toast(String(e.message) === '403' ? 'Only the site owner can set the default' : 'Could not reach the server – default not saved'); }
-  }
-  async function pullDefault() {
-    try {
-      // jsDelivr is purged by the laptop right after each push, so it updates within seconds; Pages itself takes up to a minute to rebuild.
-      const d = STATIC
-        ? await api(CDN_DEFAULT, { cache: 'no-store' }).catch(() => api('default.json?t=' + Date.now()))
-        : await api('/api/default');
-      if (d.v === serverV) return;
-      const first = serverV === null;
       serverV = d.v; serverDefault = d.state;
-      if (d.state && (first || !dirty)) { state = freshState(d.state); apply(); dirty = false; render(); if (!first) toast('Default colours updated'); }
+      toast('Saved as the default for everyone');
+    } catch (e) { toast(String(e.message) === '403' ? 'Only the site owner can set the default' : 'Could not reach the server \u2013 default not saved'); }
+  }
+
+  const pullDefault = () => api(STATIC ? 'default.json?t=' + Date.now() : '/api/default').then(adopt).catch(() => {});
+
+  // The laptop announces each pushed commit on ntfy.sh; fetching that exact commit from jsDelivr is instant and can't be stale.
+  async function fromSha(sha) {
+    if (!/^[0-9a-f]{40}$/.test(sha)) return;
+    for (let i = 0; i < 4; i++) {
+      try { return adopt(await api(CDN + sha + '/default.json')); } catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+    }
+  }
+  async function pullAnnounced() {
+    try {
+      const text = await fetch(NTFY + '/json?poll=1&since=12h').then(r => r.text());
+      const last = text.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').pop();
+      if (last) await fromSha(String(last.message).trim());
     } catch (e) {}
   }
+  function listen() {
+    try {
+      const es = new EventSource(NTFY + '/sse');
+      es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === 'message') fromSha(String(m.message).trim()); } catch (x) {} };
+    } catch (e) {}
+  }
+
+  async function loadDefault() {
+    quiet = true;
+    await Promise.all(STATIC ? [pullDefault(), pullAnnounced()] : [pullDefault()]);
+    quiet = false;
+    state = freshState(); apply(); render(); toast('Loaded the default colours');
+  }
+
   if (STATIC) {
     const root = document.documentElement;
-    root.classList.add('booting');
-    const reveal = () => root.classList.remove('booting');
-    pullDefault().then(reveal); setTimeout(reveal, 1500);
-    setInterval(() => { if (!document.hidden) pullDefault(); }, 8000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) pullDefault(); });
+    root.classList.add('booting'); quiet = true;
+    const reveal = () => { root.classList.remove('booting'); quiet = false; };
+    Promise.all([pullDefault(), pullAnnounced()]).then(reveal); setTimeout(reveal, 1500);
+    listen();
+    setInterval(() => { if (!document.hidden) pullDefault(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { pullDefault(); pullAnnounced(); } });
   } else if (location.protocol.startsWith('http')) setInterval(pullDefault, 3000);
 
   /* ---------- keyboard ---------- */
@@ -632,6 +669,7 @@
     if (e.target.matches && e.target.matches('input[type=text], textarea, [contenteditable]')) { if (e.code === 'Escape') close(); return; }
     if (e.code === 'Escape') return close();
     if (e.code === 'Backquote') { e.preventDefault(); if (!e.repeat) saveDefault(); return; }
+    if (e.code === 'KeyD' && !e.altKey) { e.preventDefault(); if (!e.repeat) loadDefault(); return; }
     const np = /^Numpad(\d)$/.exec(e.code);
     if (np) { e.preventDefault(); if (!e.repeat) (e.altKey ? savePreset : loadPreset)(np[1]); return; }
     if (e.altKey) return;
@@ -654,7 +692,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
   setTimeout(() => $('hint').classList.add('gone'), 6000);
-  apply(); dirty = false; render();
+  apply(); render();
 })();
 </script>
 </body>

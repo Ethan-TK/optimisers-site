@@ -11,12 +11,14 @@ import socket
 import subprocess
 import sys
 import threading
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(ROOT, "index.html")
 STORE = os.path.join(ROOT, "default.json")
 TOKEN = "/*__BOOT__*/ null"
+NTFY_URL = "https://ntfy.sh/optimisers-8313a9dab52d9564"
 ADMIN_FILE = os.path.join(ROOT, "admin_token.txt")
 
 COLOUR_KEYS = ["main", "accent", "card", "heading", "body", "muted", "glow", "vig", "photoInk", "btnInk"]
@@ -104,7 +106,12 @@ def publish():
             p = run("push")
             ok = c.returncode == 0 and p.returncode == 0
             print("  published to GitHub" if ok else "  GitHub publish failed: " + (p.stderr or c.stderr).strip(), flush=True)
-        except (OSError, subprocess.SubprocessError) as e:
+            if ok:
+                # announce the commit so open pages fetch it straight away instead of waiting for GitHub Pages to rebuild
+                sha = run("rev-parse", "HEAD").stdout.strip()
+                urllib.request.urlopen(urllib.request.Request(NTFY_URL, data=sha.encode(), method="POST"), timeout=15).read()
+                print("  announced %s" % sha[:7], flush=True)
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
             print("  GitHub publish failed: %s" % e, flush=True)
 
 
