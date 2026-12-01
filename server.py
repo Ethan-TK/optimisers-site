@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        pages = {"/": INDEX, "/index.html": INDEX, "/design.html": os.path.join(ROOT, "design.html")}
+        pages = {"/": INDEX, "/index.html": INDEX, "/homepage.html": os.path.join(ROOT, "homepage.html")}
         if path in pages:
             with open(pages[path], encoding="utf-8") as f:
                 html = f.read()
