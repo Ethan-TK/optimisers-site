@@ -596,6 +596,7 @@
   const adminToken = () => { try { return localStorage.getItem(ADMIN_KEY) || ''; } catch (e) { return ''; } };
   // Hosted on GitHub Pages there is no server: the default is a static default.json that the owner's laptop publishes.
   const STATIC = !BOOT && location.protocol.startsWith('http');
+  const RAW_DEFAULT = 'https://raw.githubusercontent.com/Ethan-TK/optimisers-site/main/default.json';
   async function saveDefault() {
     if (STATIC) return toast('The default is set from the owner’s laptop');
     try {
@@ -606,7 +607,10 @@
   }
   async function pullDefault() {
     try {
-      const d = await api(STATIC ? 'default.json?t=' + Date.now() : '/api/default');
+      // raw.githubusercontent.com shows a push within seconds; Pages itself takes up to a minute to rebuild.
+      const d = STATIC
+        ? await api(RAW_DEFAULT + '?t=' + Date.now()).catch(() => api('default.json?t=' + Date.now()))
+        : await api('/api/default');
       if (d.v === serverV) return;
       const first = serverV === null;
       serverV = d.v; serverDefault = d.state;
@@ -618,7 +622,8 @@
     root.classList.add('booting');
     const reveal = () => root.classList.remove('booting');
     pullDefault().then(reveal); setTimeout(reveal, 1500);
-    setInterval(pullDefault, 60000);
+    setInterval(() => { if (!document.hidden) pullDefault(); }, 8000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pullDefault(); });
   } else if (location.protocol.startsWith('http')) setInterval(pullDefault, 3000);
 
   /* ---------- keyboard ---------- */
